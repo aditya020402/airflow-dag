@@ -1,0 +1,9 @@
+#!/bin/bash
+# Fake pg_dump
+echo "[dummy-vm][pg_dump] $*"
+echo "-- PostgreSQL database dump (simulated)"
+echo "-- Dumped from database version 16"
+echo "SET statement_timeout = 0;"
+echo "-- Table structure and data would appear here"
+echo "-- pg_dump: done"
+exit 0

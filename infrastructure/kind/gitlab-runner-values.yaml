@@ -1,0 +1,50 @@
+# GitLab Runner Helm chart values for Kind cluster
+# Deploys a self-hosted runner with the Kubernetes executor.
+# The runner mounts airflow-dags-pvc at /airflow-dags so the deploy-dag
+# CI stage can copy the generated DAG file directly into the Airflow volume.
+#
+# BEFORE INSTALLING: create the token secret first:
+#   kubectl create secret generic gitlab-runner-secret \
+#     --namespace airflow \
+#     --from-literal=runner-registration-token="" \
+#     --from-literal=runner-token="glrt-YOUR-TOKEN-HERE"
+#
+# Then install:
+#   helm install gitlab-runner gitlab/gitlab-runner \
+#     --namespace airflow \
+#     --values infrastructure/kind/gitlab-runner-values.yaml
+
+gitlabUrl: "https://gitlab.com"
+
+runners:
+  # Reference the pre-created Kubernetes secret (avoids token leaking in helm history)
+  secret: gitlab-runner-secret
+
+  # Tag that the deploy-dag CI job targets
+  tags: "airflow-deploy"
+
+  config: |
+    [[runners]]
+      # Kind cluster runs on ARM64 (Apple Silicon) — must use arm64 helper image
+      helper_image = "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-v18.11.1"
+      [runners.kubernetes]
+        namespace = "airflow"
+        image = "alpine:latest"
+        pull_policy = "if-not-present"
+        helper_image = "registry.gitlab.com/gitlab-org/gitlab-runner/gitlab-runner-helper:arm64-v18.11.1"
+
+        # Mount the shared DAGs PVC so the deploy-dag job can write to it
+        [[runners.kubernetes.volumes.pvc]]
+          name = "airflow-dags-pvc"
+          mount_path = "/airflow-dags"
+
+rbac:
+  create: true
+
+resources:
+  requests:
+    memory: "128Mi"
+    cpu: "100m"
+  limits:
+    memory: "256Mi"
+    cpu: "200m"

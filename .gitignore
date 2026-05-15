@@ -1,0 +1,76 @@
+# ── Environment / secrets ─────────────────────────────────────────────────────
+.env
+.env.*
+.env.example
+.env.*.example
+
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.venv/
+venv/
+env/
+pip-wheel-metadata/
+*.so
+
+# ── Node / frontend ───────────────────────────────────────────────────────────
+node_modules/
+frontend/dist/
+frontend/build/
+*.tsbuildinfo
+.npm
+.pnp.*
+.yarn/
+
+# ── Credentials & keys ────────────────────────────────────────────────────────
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*_rsa
+*_rsa.pub
+*_ed25519
+*_ed25519.pub
+id_rsa
+id_ed25519
+kubeconfig
+*.kubeconfig
+.kube/
+
+# ── Infrastructure secrets ────────────────────────────────────────────────────
+infrastructure/.env
+kind/secrets/
+helm-secrets/
+*values.secret.yaml
+*secret.yaml
+
+# ── Docker ────────────────────────────────────────────────────────────────────
+.docker/
+
+# ── IDE / OS ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Logs & temp ───────────────────────────────────────────────────────────────
+*.log
+logs/
+tmp/
+temp/
+.cache/
+
+# ── Alembic ───────────────────────────────────────────────────────────────────
+backend/alembic/versions/*.pyc

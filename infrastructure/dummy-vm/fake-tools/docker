@@ -1,0 +1,36 @@
+#!/bin/bash
+# Fake docker — simulates container operations
+CMD="${1:-help}"
+shift || true
+echo "[dummy-vm][docker] ${CMD} $*"
+case "$CMD" in
+  ps)
+    echo "CONTAINER ID   IMAGE           COMMAND   CREATED       STATUS       NAMES"
+    echo "abc123def456   nginx:latest    nginx     2 hours ago   Up 2 hours   web-server"
+    echo "def456abc123   postgres:16     postgres  2 hours ago   Up 2 hours   db"
+    ;;
+  restart)
+    echo "Restarting container: $*"
+    echo "Container restarted successfully."
+    ;;
+  stop)
+    echo "Stopping container: $*"
+    echo "Container stopped."
+    ;;
+  start)
+    echo "Starting container: $*"
+    echo "Container started."
+    ;;
+  logs)
+    echo "[2026-04-28 10:00:00] INFO  Service started"
+    echo "[2026-04-28 10:00:01] INFO  Listening on :8080"
+    echo "[2026-04-28 10:05:00] INFO  Health check passed"
+    ;;
+  inspect)
+    echo '[{"Id":"abc123","State":{"Status":"running","Running":true},"Name":"/'"$*"'"}]'
+    ;;
+  *)
+    echo "Docker command '${CMD}' executed (simulated)"
+    ;;
+esac
+exit 0

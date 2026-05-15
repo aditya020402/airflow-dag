@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "dag_config",
+  "title": "DAG Configuration",
+  "description": "Structured JSON config that the backend compiles into an Airflow DAG. AI generates this — never raw Python code.",
+  "type": "object",
+  "required": ["dag_id", "description", "steps"],
+  "properties": {
+    "dag_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "description": "Unique DAG identifier in snake_case"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 10
+    },
+    "schedule": {
+      "type": ["string", "null"]
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "max_active_runs": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5,
+      "default": 1
+    },
+    "catchup": {
+      "type": "boolean",
+      "default": false
+    },
+    "operator_whitelist": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "All operator_ids used in this DAG. Must be a subset of registered operators."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["step_id", "operator_id", "description", "parameters"],
+        "properties": {
+          "step_id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "operator_id": { "type": "string", "pattern": "^[a-z]+\\.[a-z_]+$" },
+          "operator_version": { "type": "string", "default": "1.0.0" },
+          "description": { "type": "string" },
+          "parameters": { "type": "object" },
+          "depends_on": {
+            "type": "array",
+            "items": { "type": "string" },
+            "default": []
+          },
+          "timeout_seconds": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 3600,
+            "default": 300
+          },
+          "retry_count": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3,
+            "default": 0
+          },
+          "on_failure": {
+            "type": "string",
+            "enum": ["fail", "continue", "retry"],
+            "default": "fail"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+#!/bin/bash
+# Fake kubectl
+CMD="${1:-help}"
+shift || true
+echo "[dummy-vm][kubectl] ${CMD} $*"
+case "$CMD" in
+  get)
+    echo "NAME         READY   STATUS    RESTARTS   AGE"
+    echo "web-pod-1    1/1     Running   0          2h"
+    echo "web-pod-2    1/1     Running   0          2h"
+    ;;
+  rollout)
+    echo "Rollout: $*"
+    echo "deployment.apps/web-deployment restarted"
+    ;;
+  delete)
+    echo "Deleted: $*"
+    ;;
+  scale)
+    echo "Scaled: $*"
+    ;;
+  apply)
+    echo "Applied: $*"
+    ;;
+  *)
+    echo "kubectl ${CMD} $* (simulated)"
+    ;;
+esac
+exit 0

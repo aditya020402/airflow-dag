@@ -1,0 +1,21 @@
+#!/bin/bash
+# Fake iptables
+echo "[dummy-vm][iptables] $*"
+case "$1" in
+  -L|-S|--list)
+    echo "Chain INPUT (policy ACCEPT)"
+    echo "target     prot opt source               destination"
+    echo "ACCEPT     all  --  anywhere             anywhere             state RELATED,ESTABLISHED"
+    echo "Chain OUTPUT (policy ACCEPT)"
+    ;;
+  -I|-A)
+    echo "Rule added: $*"
+    ;;
+  -D)
+    echo "Rule deleted: $*"
+    ;;
+  *)
+    echo "iptables $* (simulated)"
+    ;;
+esac
+exit 0

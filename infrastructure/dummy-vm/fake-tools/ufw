@@ -1,0 +1,18 @@
+#!/bin/bash
+# Fake ufw
+echo "[dummy-vm][ufw] $*"
+case "$1" in
+  status)
+    echo "Status: active"
+    echo "To                         Action      From"
+    echo "--                         ------      ----"
+    echo "22/tcp                     ALLOW       Anywhere"
+    ;;
+  allow|deny|delete|enable|disable)
+    echo "Rule applied: $*"
+    ;;
+  *)
+    echo "ufw $* (simulated)"
+    ;;
+esac
+exit 0

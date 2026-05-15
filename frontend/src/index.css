@@ -1,0 +1,108 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Semantic colour tokens ─────────────────────────────────────────────────
+   RGB triplets (no hash, no function) so Tailwind's / opacity modifier works.
+   :root = light mode   .dark = dark mode
+──────────────────────────────────────────────────────────────────────────── */
+:root {
+  --canvas:     248 250 252;   /* slate-50   – page background          */
+  --surface:    255 255 255;   /* white      – card / panel background  */
+  --elevated:   241 245 249;   /* slate-100  – inputs, hover, code bg   */
+  --dim-border: 226 232 240;   /* slate-200  – default border           */
+  --text-main:   15  23  42;   /* slate-900  – primary text             */
+  --text-dim:    71  85 105;   /* slate-600  – secondary text           */
+  --text-faint: 148 163 184;   /* slate-400  – muted / placeholder      */
+
+  /* accent overrides for light mode */
+  --ring-focus: 59 130 246;    /* blue-500 */
+}
+
+.dark {
+  --canvas:     3   7  18;     /* gray-950  */
+  --surface:   17  24  39;     /* gray-900  */
+  --elevated:  31  41  55;     /* gray-800  */
+  --dim-border:31  41  55;     /* gray-800  */
+  --text-main: 243 244 246;    /* gray-100  */
+  --text-dim:  156 163 175;    /* gray-400  */
+  --text-faint: 75  85  99;    /* gray-600  */
+}
+
+/* ─── Base ───────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    @apply scroll-smooth;
+  }
+
+  body {
+    @apply bg-canvas text-main font-sans antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { @apply w-1.5; }
+  ::-webkit-scrollbar-track { @apply bg-elevated; }
+  ::-webkit-scrollbar-thumb { @apply bg-dim-border rounded-full; }
+
+  /* Focus ring */
+  [type='text']:focus,
+  [type='email']:focus,
+  [type='password']:focus,
+  textarea:focus,
+  select:focus {
+    @apply outline-none ring-2 ring-blue-500/50 border-blue-500;
+  }
+}
+
+/* ─── Components ─────────────────────────────────────────────────────────── */
+@layer components {
+  /* Card / panel */
+  .card {
+    @apply bg-surface border border-dim rounded-xl p-6
+           shadow-sm dark:shadow-none;
+  }
+
+  /* Primary action button */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+           bg-blue-600 hover:bg-blue-500 active:bg-blue-700
+           text-white font-medium text-sm px-4 py-2 rounded-lg
+           transition-all duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70;
+  }
+
+  /* Secondary / neutral button */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2
+           bg-elevated hover:bg-dim-border/60 active:bg-dim-border
+           text-main border border-dim font-medium text-sm px-4 py-2 rounded-lg
+           transition-all duration-150
+           disabled:opacity-50 disabled:cursor-not-allowed disabled:pointer-events-none
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/50;
+  }
+
+  /* Status / label badge */
+  .badge {
+    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+           select-none;
+  }
+
+  /* Form input base */
+  .input {
+    @apply w-full bg-elevated border border-dim rounded-lg px-4 py-2.5 text-sm text-main
+           placeholder:text-faint
+           transition-colors duration-150
+           focus:outline-none focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500;
+  }
+
+  /* Form label */
+  .label {
+    @apply block text-sm font-medium text-main mb-1.5;
+  }
+
+  /* Section heading inside a card */
+  .card-heading {
+    @apply text-sm font-semibold text-main mb-4;
+  }
+}

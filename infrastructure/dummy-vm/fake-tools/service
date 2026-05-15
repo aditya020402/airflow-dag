@@ -1,0 +1,7 @@
+#!/bin/bash
+# Fake service
+SERVICE="${1:-unknown}"
+ACTION="${2:-status}"
+echo "[dummy-vm][service] ${SERVICE} ${ACTION}"
+echo "${SERVICE} is running (simulated)"
+exit 0

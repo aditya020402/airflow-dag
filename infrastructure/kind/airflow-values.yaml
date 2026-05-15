@@ -1,0 +1,124 @@
+# Apache Airflow Helm chart values for local Kind cluster
+# Chart 1.18.0 / Airflow 3.0.2 — REST API at /api/v2.
+# KubernetesExecutor: each task runs in its own isolated pod.
+# DAGs are served from a shared hostPath PVC written by the GitLab CI
+# deploy-dag stage (self-hosted runner inside Kind) — no git-sync needed.
+
+executor: "KubernetesExecutor"
+
+# ── DAG source: shared PVC (CI runner writes; scheduler reads) ────────────────
+dags:
+  persistence:
+    enabled: true
+    existingClaim: airflow-dags-pvc
+
+# ── API server: NodePort so the backend can reach it from Docker ──────────────
+# In Airflow 3 the webserver was renamed to apiServer
+apiServer:
+  service:
+    type: NodePort
+    ports:
+    - name: airflow-ui
+      port: 8080
+      targetPort: 8080
+      nodePort: 30007
+  waitForMigrations:
+    enabled: false
+
+# Legacy webserver key (kept for Helm chart compat, defaultUser is still under webserver)
+webserver:
+  defaultUser:
+    enabled: true
+    role: Admin
+    username: admin
+    email: admin@example.com
+    firstName: Admin
+    lastName: User
+    password: admin
+  waitForMigrations:
+    enabled: false
+
+# ── Airflow 3 core config ─────────────────────────────────────────────────────
+config:
+  core:
+    parallelism: "32"
+  scheduler:
+    dag_dir_list_interval: "5"
+  dag_processor:
+    # Airflow 3 canonical key for DAG directory scan interval (5 s for fast pickup)
+    refresh_interval: "5"
+  api:
+    # Airflow 3 moved FAB auth to the providers package
+    auth_backends: "airflow.providers.fab.auth_manager.api.auth.backend.basic_auth"
+  kubernetes_executor:
+    delete_worker_pods: "True"
+    delete_worker_pods_on_failure: "False"
+    worker_pods_creation_batch_size: "8"
+    namespace: airflow
+
+# ── External PostgreSQL (postgres:16-alpine deployed separately) ──────────────
+postgresql:
+  enabled: false
+
+data:
+  metadataConnection:
+    user: airflow
+    pass: airflow
+    host: airflow-postgres
+    port: 5432
+    db: airflow
+    protocol: postgresql
+
+# ── Logs: ephemeral (no PVC needed in Kind) ───────────────────────────────────
+logs:
+  persistence:
+    enabled: false
+
+# ── No Redis / Celery needed for KubernetesExecutor ──────────────────────────
+redis:
+  enabled: false
+
+triggerer:
+  enabled: true
+  waitForMigrations:
+    enabled: false
+
+# ── AWS credentials injected into all pods (scheduler, task pods, dag-processor)
+# Create the secret first:
+#   kubectl create secret generic airflow-aws-credentials --namespace airflow \
+#     --from-literal=AWS_ACCESS_KEY_ID=<id> \
+#     --from-literal=AWS_SECRET_ACCESS_KEY=<secret> \
+#     --from-literal=AWS_DEFAULT_REGION=us-east-2
+extraEnvFrom: |
+  - secretRef:
+      name: airflow-aws-credentials
+
+# ── Extra provider packages installed at pod startup ──────────────────────────
+# These packages are needed so generated DAGs can import standard Airflow
+# provider operators (SSHOperator, PostgresOperator, KubernetesPodOperator).
+# The init container runs pip install before the main container starts, so all
+# pods (dag-processor, scheduler, task runner pods) get these packages.
+extraPipPackages:
+  - "apache-airflow-providers-ssh"
+  - "apache-airflow-providers-postgres"
+  - "apache-airflow-providers-cncf-kubernetes"
+  - "boto3"
+
+scheduler:
+  waitForMigrations:
+    enabled: false
+
+workers:
+  waitForMigrations:
+    enabled: false
+
+dagProcessor:
+  waitForMigrations:
+    enabled: false
+
+# ── Migration job: disabled — run manually via `airflow db migrate` pod ────────
+# Airflow 3 check_migrations times out even when alembic heads match (known
+# issue with 3.0.2). We run migrations manually before install/upgrade, so
+# both the migration job and the wait init containers are disabled.
+migrateDatabaseJob:
+  enabled: false

@@ -1,0 +1,24 @@
+#!/bin/bash
+# Fake systemctl — logs the call and returns success
+ACTION="${1:-status}"
+SERVICE="${2:-unknown}"
+echo "[dummy-vm][systemctl] ${ACTION} ${SERVICE}"
+case "$ACTION" in
+  start|stop|restart|reload|enable|disable)
+    echo "● ${SERVICE}.service - Dummy ${SERVICE} service"
+    echo "   Loaded: loaded (simulated)"
+    echo "   Active: active (running) since $(date -u)"
+    ;;
+  status)
+    echo "● ${SERVICE}.service"
+    echo "   Active: active (running)"
+    ;;
+  is-active)
+    echo "active"
+    ;;
+  *)
+    echo "Unknown command: ${ACTION}"
+    exit 1
+    ;;
+esac
+exit 0

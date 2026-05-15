@@ -1,0 +1,6 @@
+#!/bin/bash
+# Fake vacuumdb
+echo "[dummy-vm][vacuumdb] $*"
+echo "vacuumdb: vacuuming database (simulated)"
+echo "VACUUM"
+exit 0

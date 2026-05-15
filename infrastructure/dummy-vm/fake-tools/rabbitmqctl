@@ -1,0 +1,22 @@
+#!/bin/bash
+# Fake rabbitmqctl
+echo "[dummy-vm][rabbitmqctl] $*"
+case "$1" in
+  list_queues)
+    echo "Listing queues for vhost /..."
+    echo "name    messages"
+    echo "alerts  0"
+    echo "tasks   0"
+    ;;
+  purge_queue)
+    echo "Purging queue '${2}'..."
+    echo "Queue purged (simulated)"
+    ;;
+  status)
+    echo "Status of node rabbit@localhost: running"
+    ;;
+  *)
+    echo "rabbitmqctl $* (simulated)"
+    ;;
+esac
+exit 0
